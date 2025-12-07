@@ -2,7 +2,6 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import CategoryGrid from "./CategoryGrid";
-// import QuizCard from "./QuizCard";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -32,13 +31,15 @@ const Home = () => {
             <p className="text-lg font-semibold mb-6">
               Create interactive quizzes in minutes with our online quiz maker
             </p>
-            
-              <button
-              onClick={()=>navigate("Playpage")}
-               className="bg-orange-500 hover:bg-orange-600 text-white cursor-pointer
-                px-6 py-2 rounded-lg font-bold"> Create Quiz
-              </button>
-           
+
+            <button
+              onClick={() => navigate("Playpage")}
+              className="bg-orange-500 hover:bg-orange-600 text-white cursor-pointer
+                px-6 py-2 rounded-lg font-bold"
+            >
+              {" "}
+              Create Quiz
+            </button>
           </div>
 
           <div className="backdrop-blur-lg border-x border-b border-white/10 rounded-2xl p-10 text-center shadow-lg">
@@ -50,9 +51,8 @@ const Home = () => {
               engaging questions in seconds!
             </p>
 
-            
             <button
-              onClick={() => navigate("/startQuiz")}
+              onClick={() => navigate("/StartQuiz")}
               className="bg-yellow-400 cursor-pointer hover:bg-yellow-500 text-black px-6 py-2 rounded-lg font-bold"
             >
               Generate Quiz
@@ -76,7 +76,7 @@ const Home = () => {
         </div>
       </div>
       {/* <QuizCard/> */}
-      <CategoryGrid/>
+      <CategoryGrid />
     </div>
   );
 };

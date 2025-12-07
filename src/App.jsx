@@ -1,7 +1,7 @@
 import Navbar from './components/Navbar'
 import Home from './components/Home'
 import {Routes,Route} from "react-router-dom"
-import StartQuiz from "./components/startQuiz"
+import StartQuiz from "./components/StartQuiz"
 import CodeInput from "./components/CodeInput";
 import Playpage from './components/Playpage';
 import './App.css'
@@ -15,7 +15,7 @@ function App() {
       <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/startQuiz" element={<StartQuiz />} />
+        <Route path="/StartQuiz" element={<StartQuiz />} />
         <Route path="/CodeInput" element={<CodeInput />} />
         <Route path="/playpage" element={<Playpage />} />
         <Route path="/Page1" element={<Page1 />} />
