@@ -117,8 +117,6 @@ const CodeInput = () => {
 
       const API_URL = import.meta.env.VITE_GEMINI_API_URL;
       const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-      console.log("API_URL =", API_URL);
-      console.log("API_KEY =", API_KEY);
 
       const response = await fetch(`${API_URL}?key=${API_KEY}`, {
         method: "POST",
