@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ChevronDown, BookOpen, Plus } from "lucide-react";
+import { ChevronDown, BookOpen, ImagePlus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 
@@ -12,7 +12,7 @@ const InputField = ({
 }) => {
   const isSelect = type === "select" && options;
   const baseClasses =
-    "w-full p-3 rounded-xl border border-white/10 bg-white/5 text-white placeholder-white/50 focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400 transition duration-200 shadow-xl";
+    "w-full p-3 rounded-xl border border-white/10 bg-white/5 text-white placeholder-white/50 focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400";
 
   return (
     <div className="relative w-full">
@@ -21,7 +21,7 @@ const InputField = ({
           <select
             value={value}
             onChange={onChange}
-            className={`${baseClasses} appearance-none cursor-pointer pr-10`}
+            className={`${baseClasses} appearance-none pr-10 cursor-pointer`}
           >
             {options.map((option) => (
               <option
@@ -33,7 +33,7 @@ const InputField = ({
               </option>
             ))}
           </select>
-          <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-cyan-400" />
+          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-cyan-400" />
         </>
       ) : (
         <input
@@ -48,22 +48,101 @@ const InputField = ({
   );
 };
 
+const SmartInput = ({
+  topic,
+  setTopic,
+  imagePreview,
+  setImagePreview,
+  setImageFile,
+}) => {
+  const handleImage = async (file) => {
+    if (!file) return;
+
+    const resized = await resizeImage(file);
+    setImageFile(resized.split(",")[1]); 
+    setImagePreview(resized);
+  };
+
+  const resizeImage = (file, maxWidth = 512, maxHeight = 512) => {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.src = URL.createObjectURL(file);
+
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const scale = Math.min(maxWidth / img.width, maxHeight / img.height);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        canvas.toBlob(
+          (blob) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result);
+            reader.readAsDataURL(blob);
+          },
+          "image/jpeg",
+          0.7
+        );
+      };
+    });
+  };
+
+  return (
+    <div className="relative border border-white/10 bg-white/5 p-3 rounded-xl text-white">
+      <input
+        type="text"
+        placeholder="Enter topic or upload image"
+        className="w-full bg-transparent outline-none text-white placeholder-white/40"
+        value={topic}
+        onChange={(e) => setTopic(e.target.value)}
+      />
+      {imagePreview ? (
+        <div className="mt-3 flex justify-center">
+          <img
+            src={imagePreview}
+            alt="preview"
+            className="h-32 w-32 object-cover rounded-xl border border-white/20"
+          />
+        </div>
+      ) : (
+        <label className="flex flex-col items-center justify-center mt-3 p-6 border border-dashed border-white/20 rounded-xl cursor-pointer">
+          <ImagePlus className="text-cyan-400 h-7 w-7" />
+          <span className="text-white/60 text-sm mt-2">
+            Click to upload image
+          </span>
+
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => handleImage(e.target.files[0])}
+          />
+        </label>
+      )}
+    </div>
+  );
+};
 const CodeInput = () => {
   const navigate = useNavigate();
+
   const [topic, setTopic] = useState("");
   const [category, setCategory] = useState("");
   const [language, setLanguage] = useState("");
   const [difficulty, setDifficulty] = useState("");
   const [count, setCount] = useState("");
-  const [imageType, setImageType] = useState("");
+
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
+
   const [loading, setLoading] = useState(false);
 
   const categoryOptions = [
     { label: "Category", value: "" },
+    { label: "Computer Science", value: "Computer Science" },
     { label: "Science", value: "science" },
     { label: "History", value: "history" },
-    { label: "Literature", value: "literature" },
-    { label: "Computer Science", value: "Computer science" },
     { label: "Math", value: "math" },
   ];
 
@@ -71,162 +150,119 @@ const CodeInput = () => {
     { label: "Language", value: "" },
     { label: "English", value: "english" },
     { label: "Hindi", value: "hindi" },
-    { label: "Spanish", value: "spanish" },
-    { label: "French", value: "french" },
   ];
 
   const difficultyOptions = [
-    { label: "Difficulty-Level", value: "" },
+    { label: "Difficulty", value: "" },
     { label: "Easy", value: "easy" },
     { label: "Medium", value: "medium" },
     { label: "Hard", value: "hard" },
   ];
 
-  const questionCountOptions = [
-    { label: "No of Question", value: "" },
+  const countOptions = [
+    { label: "No of Questions", value: "" },
     { label: "5", value: "5" },
     { label: "10", value: "10" },
     { label: "20", value: "20" },
   ];
-
-  const imageOption = [
-    { label: "Image-Option", value: "" },
-    { label: "With Image", value: "with_image" },
-    { label: "No Image", value: "no_image" },
-  ];
-
   const generateQuiz = async () => {
     if (loading) return;
     setLoading(true);
 
+    if (!category || !language || !difficulty || !count) {
+      toast.warn("Please fill all fields");
+      setLoading(false);
+      return;
+    }
+
+    if (!topic && !imageFile) {
+      toast.warn("Enter topic or upload image!");
+      setLoading(false);
+      return;
+    }
+
     try {
-      if (
-        !topic ||
-        !category ||
-        !language ||
-        !difficulty ||
-        !count ||
-        !imageType
-      ) {
-        toast.warn("Please fill out all quiz parameters.");
-        setLoading(false);
-        return;
-      }
+      const prompt = `
+Generate a ${count}-question quiz.
+Topic: ${topic ? topic : "Extract from image"}
+Category: ${category}
+Language: ${language}
+Difficulty: ${difficulty}
 
-      const prompt = `Generate a ${count}-question quiz in ${language} about the topic: ${topic}. Category: ${category}. Difficulty: ${difficulty}. Provide the response as a single, valid JSON object following this strict structure: { "quiz": [ /* questions array */ ] }. Ensure all strings are correctly escaped for JSON, meaning all internal double quotes must be escaped as \\" and there must be no raw newline characters inside any string value. DO NOT include any explanatory text outside of the JSON object.`;
+Return JSON only.
+`;
 
-      const API_URL = import.meta.env.VITE_GEMINI_API_URL;
-      const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-
-      const response = await fetch(`${API_URL}?key=${API_KEY}`, {
+      const response = await fetch("/api/generate-quiz", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: {
-            maxOutputTokens: 4096,
-            temperature: 0.7,
-          },
-        }),
+        body: JSON.stringify({ prompt, image: imageFile }),
       });
 
-      if (!response.ok) {
-        const errorBody = await response.json();
-        throw new Error(
-          `API Error: ${response.status} - ${
-            errorBody.error?.message || "Unknown API Error"
-          }`
-        );
-      }
-
       const data = await response.json();
-      const quizText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!quizText) throw new Error("Empty quiz response from API.");
 
-      let cleanQuizText = quizText.trim();
-      cleanQuizText = cleanQuizText.replace(/^```(?:json)?\s*/, "");
-      cleanQuizText = cleanQuizText.replace(/```$/, "");
-      cleanQuizText = cleanQuizText.trim();
-      const validJsonMatch = cleanQuizText.match(/(\{|\[)(.|\s)*/s);
-      if (!validJsonMatch) throw new Error("Invalid JSON structure from API.");
-      cleanQuizText = validJsonMatch[0];
+      const clean = data.output.replace(/```json|```/g, "").trim();
+      const parsed = JSON.parse(clean);
 
-      const parsedQuizObject = JSON.parse(cleanQuizText);
-      const questionsArray = parsedQuizObject.quiz || parsedQuizObject;
-      if (!Array.isArray(questionsArray) || questionsArray.length === 0) {
-        throw new Error("Quiz data is empty or not an array.");
-      }
-
-      navigate("/Playpage", { state: { quiz: questionsArray } });
-    } catch (error) {
-      console.error("Quiz Error:", error);
-      toast.error(`Quiz generation failed: ${error.message}`);
-    } finally {
-      setLoading(false);
+      navigate("/Playpage", { state: { quiz: parsed.quiz } });
+    } catch (err) {
+      toast.error("Error: " + err.message);
     }
+
+    setLoading(false);
   };
 
   return (
-    <div className="w-full pt-40 min-h-screen bg-slate-900 text-white flex flex-col items-center px-4 py-10">
-      <main className="w-full max-w-4xl">
-        <div className="bg-slate-800/80 p-6 sm:p-10 rounded-2xl shadow-2xl">
-          <div className="mb-6">
-            <InputField
-              placeholder="Enter a topic"
-              value={topic}
-              onChange={(e) => setTopic(e.target.value)}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <InputField
-              type="select"
-              options={categoryOptions}
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-            />
-            <InputField
-              type="select"
-              options={languageOptions}
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-            />
-            <InputField
-              type="select"
-              options={difficultyOptions}
-              value={difficulty}
-              onChange={(e) => setDifficulty(e.target.value)}
-            />
-            <InputField
-              type="select"
-              options={questionCountOptions}
-              value={count}
-              onChange={(e) => setCount(e.target.value)}
-            />
-            <InputField
-              type="select"
-              options={imageOption}
-              value={imageType}
-              onChange={(e) => setImageType(e.target.value)}
-            />
-          </div>
-
-          <button
-            onClick={generateQuiz}
-            disabled={loading}
-            className={`mt-8 w-full py-3 px-6 rounded-xl text-lg font-semibold shadow-lg cursor-pointer ${
-              loading
-                ? "bg-gray-500 cursor-not-allowed"
-                : "bg-cyan-500 hover:bg-cyan-400"
-            }`}
-          >
-            <BookOpen className="inline h-5 w-5 mr-2 mb-1" />
-            {loading ? "Generating..." : "Generate Quiz"}
-          </button>
+    <div className="w-full min-h-screen bg-slate-900 text-white pt-40 px-4">
+      <div className="max-w-4xl mx-auto bg-slate-800 p-8 rounded-2xl shadow-xl">
+        <SmartInput
+          topic={topic}
+          setTopic={setTopic}
+          imagePreview={imagePreview}
+          setImagePreview={setImagePreview}
+          setImageFile={setImageFile}
+        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+          <InputField
+            type="select"
+            options={categoryOptions}
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          />
+          <InputField
+            type="select"
+            options={languageOptions}
+            value={language}
+            onChange={(e) => setLanguage(e.target.value)}
+          />
+          <InputField
+            type="select"
+            options={difficultyOptions}
+            value={difficulty}
+            onChange={(e) => setDifficulty(e.target.value)}
+          />
+          <InputField
+            type="select"
+            options={countOptions}
+            value={count}
+            onChange={(e) => setCount(e.target.value)}
+          />
         </div>
-      </main>
+        <button
+          onClick={generateQuiz}
+          className={`mt-6 w-full py-3 rounded-xl font-semibold ${
+            loading ? "bg-gray-500" : "bg-cyan-500 hover:bg-cyan-400"
+          }`}
+        >
+          <BookOpen className="h-5 w-5 inline mr-2" />
+          {loading ? "Generating..." : "Generate Quiz"}
+        </button>
+      </div>
     </div>
   );
 };
 
 export default CodeInput;
+
+
+
+

@@ -1,7 +1,9 @@
-import React from "react";
-
 const Questions = ({ quiz }) => {
-  const questions = quiz || [];
+  const questions = Array.isArray(quiz) 
+    ? quiz 
+    : quiz?.questions 
+    ? quiz.questions 
+    : [];
 
   return (
     <div className="bg-slate-950 text-white py-10 px-6 md:px-16">
@@ -22,4 +24,3 @@ const Questions = ({ quiz }) => {
 };
 
 export default Questions;
-
