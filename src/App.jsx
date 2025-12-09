@@ -1,14 +1,15 @@
-import Navbar from './components/Navbar'
-import Home from './components/Home'
-import {Routes,Route} from "react-router-dom"
-import StartQuiz from "./components/StartQuiz"
+import React from "react";
+import Navbar from "./components/Navbar";
+import Home from "./components/Home";
+import { Routes, Route } from "react-router-dom";
+import StartQuiz from "./components/StartQuiz";
 import CodeInput from "./components/CodeInput";
-import Playpage from './components/Playpage';
-import './App.css'
-import Footer from './components/Footer';
-import Page1 from './components/Page1';
-import Questions from './components/Questions';
-import QuizResultsPage from './components/QuizResultsPage';
+import Playpage from "./components/Playpage";
+import "./App.css";
+import Footer from "./components/Footer";
+import Page1 from "./components/Page1";
+import Questions from "./components/Questions";
+import QuizResultsPage from "./components/QuizResultsPage";
 function App() {
   return (
     <div>
@@ -27,4 +28,4 @@ function App() {
   );
 }
 
-export default App
+export default App;

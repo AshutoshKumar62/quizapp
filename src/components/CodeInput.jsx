@@ -192,7 +192,8 @@ Difficulty: ${difficulty}
 Return JSON only.
 `;
 
-      const response = await fetch("https://quizard-embj.onrender.com/", {
+      const response = await fetch("https://quizard-embj.onrender.com/api/generate-quiz"
+, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt, image: imageFile }),
